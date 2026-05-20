@@ -5,6 +5,7 @@ void print_usage() {
 	printf("[usage]:\n");
 	printf("\t-pINT       ; PART_CNT\n");
 	printf("\t-vINT       ; VIRTUAL_PART_CNT\n");
+	printf("\t-WINT       ; WORKER_CNT\n");
 	printf("\t-tINT       ; THREAD_CNT\n");
 	printf("\t-qINT       ; QUERY_INTVL\n");
 	printf("\t-dINT       ; PRT_LAT_DISTR\n");
@@ -71,6 +72,8 @@ void parser(int argc, char * argv[]) {
 			g_part_cnt = atoi( &argv[i][2] );
 		else if (argv[i][1] == 'v')
 			g_virtual_part_cnt = atoi( &argv[i][2] );
+		else if (argv[i][1] == 'W')
+			g_worker_cnt = atoi( &argv[i][2] );	
 		else if (argv[i][1] == 't')
 			g_thread_cnt = atoi( &argv[i][2] );
 		else if (argv[i][1] == 's')

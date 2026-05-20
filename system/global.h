@@ -29,6 +29,11 @@
 #include "carbon_user.h"
 #endif
 
+#include <thread>
+#include <mutex>
+
+#include <boost/fiber/all.hpp>
+
 using namespace std;
 
 class mem_alloc;
@@ -76,6 +81,7 @@ extern bool g_mem_pad;
 extern bool g_prt_lat_distr;
 extern UInt32 g_part_cnt;
 extern UInt32 g_virtual_part_cnt;
+extern UInt32 g_worker_cnt;
 extern UInt32 g_thread_cnt;
 extern ts_t g_abort_penalty; 
 extern bool g_central_man;
@@ -134,7 +140,7 @@ typedef uint64_t (*func_ptr)(idx_key_t);	// part_id func_ptr(index_key);
 /* general concurrency control */
 enum access_t {RD, WR, XP, SCAN};
 /* LOCK */
-enum lock_t {LOCK_EX, LOCK_SH, LOCK_NONE };
+enum lock_t {LOCK_EXCLUSIVE, LOCK_SHARED, LOCK_NONE};
 /* TIMESTAMP */
 enum TsType {R_REQ, W_REQ, P_REQ, XP_REQ}; 
 
@@ -158,3 +164,9 @@ enum TsType {R_REQ, W_REQ, P_REQ, XP_REQ};
 #define UINT64_MAX 		18446744073709551615UL
 #endif // UINT64_MAX
 
+
+// Boost fibers global variables
+extern std::vector<std::thread> g_workers;
+extern volatile bool g_keep_alive_workers;
+extern std::mutex g_worker_mutex;
+extern boost::fibers::condition_variable_any g_worker_terminate_cv;

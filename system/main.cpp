@@ -9,6 +9,7 @@
 #include "plock.h"
 #include "occ.h"
 #include "vll.h"
+#include "worker.h"
 
 void * f(void *);
 
@@ -19,7 +20,10 @@ void parser(int argc, char * argv[]);
 
 int main(int argc, char* argv[])
 {
+	printf("Taras fibers 2!\n");
 	parser(argc, argv);
+
+	construct_round_robin_workers(g_worker_cnt);
 	
 	mem_allocator.init(g_part_cnt, MEM_SIZE / g_part_cnt); 
 	stats.init();
@@ -103,6 +107,8 @@ int main(int argc, char* argv[])
 	} else {
 		((TestWorkload *)m_wl)->summarize();
 	}
+	
+	destruct_workers();
 	return 0;
 }
 

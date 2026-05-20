@@ -48,6 +48,7 @@ double g_zipf_theta = ZIPF_THETA;
 bool g_prt_lat_distr = PRT_LAT_DISTR;
 UInt32 g_part_cnt = PART_CNT;
 UInt32 g_virtual_part_cnt = VIRTUAL_PART_CNT;
+UInt32 g_worker_cnt = WORKER_CNT;
 UInt32 g_thread_cnt = THREAD_CNT;
 UInt64 g_synth_table_size = SYNTH_TABLE_SIZE;
 UInt32 g_req_per_query = REQ_PER_QUERY;
@@ -68,3 +69,9 @@ UInt32 g_cust_per_dist = 2000;
 UInt32 g_max_items = 100000;
 UInt32 g_cust_per_dist = 3000;
 #endif
+
+// Boost fibers global variables
+std::vector<std::thread> g_workers{};
+volatile bool g_keep_alive_workers = true;
+std::mutex g_worker_mutex{};
+boost::fibers::condition_variable_any g_worker_terminate_cv{};
