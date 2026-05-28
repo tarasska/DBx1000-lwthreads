@@ -9,9 +9,9 @@ void mem_alloc::init(uint64_t part_cnt, uint64_t bytes_per_part) {
 		_bucket_cnt = g_init_parallelism * 4 + 1;
 	else
 		_bucket_cnt = g_thread_cnt * 4 + 1;
-	pid_arena = new std::pair<pthread_t, int>[_bucket_cnt];
+	pid_arena = new std::pair<std::thread::id, int>[_bucket_cnt];
 	for (int i = 0; i < _bucket_cnt; i ++)
-		pid_arena[i] = std::make_pair(0, 0);
+		pid_arena[i] = std::make_pair(std::thread::id{}, 0);
 
 	if (THREAD_ALLOC) {
 		assert( !g_part_alloc );
@@ -72,27 +72,31 @@ void mem_alloc::init_thread_arena() {
 
 void mem_alloc::register_thread(int thd_id) {
 	if (THREAD_ALLOC) {
-		pthread_mutex_lock( &map_lock );
-		pthread_t pid = pthread_self();
-		int entry = pid % _bucket_cnt;
-		while (pid_arena[ entry ].first != 0) {
-			printf("conflict at entry %d (pid=%ld)\n", entry, pid);
+		map_lock.lock();
+
+		std::thread::id tid = std::this_thread::get_id();
+		std::ostringstream oss;
+		oss << tid;
+
+		size_t entry = std::hash<std::thread::id>{}(tid) % _bucket_cnt;
+		while (pid_arena[ entry ].first != std::thread::id{}) {
+			printf("conflict at entry %ld (tid=%s)\n", entry, oss.str().c_str());
 			entry = (entry + 1) % _bucket_cnt;
 		}
-		pid_arena[ entry ].first = pid;
+		pid_arena[ entry ].first = tid;
 		pid_arena[ entry ].second = thd_id;
-		pthread_mutex_unlock( &map_lock );
+		map_lock.unlock();
 	}
 }
 
 void mem_alloc::unregister() {
 	if (THREAD_ALLOC) {
-		pthread_mutex_lock( &map_lock );
+		map_lock.lock();
 		for (int i = 0; i < _bucket_cnt; i ++) {
-			pid_arena[i].first = 0;
+			pid_arena[i].first = std::thread::id{};
 			pid_arena[i].second = 0;
 		}
-		pthread_mutex_unlock( &map_lock );
+		map_lock.lock();
 	}
 }
 
@@ -100,10 +104,10 @@ int
 mem_alloc::get_arena_id() {
 	int arena_id; 
 #if NOGRAPHITE
-	pthread_t pid = pthread_self();
-	int entry = pid % _bucket_cnt;
-	while (pid_arena[entry].first != pid) {
-		if (pid_arena[entry].first == 0)
+	std::thread::id tid = std::this_thread::get_id();
+	size_t entry = std::hash<std::thread::id>{}(tid) % _bucket_cnt;
+	while (pid_arena[entry].first != tid) {
+		if (pid_arena[entry].first == std::thread::id{})
 			break;
 		entry = (entry + 1) % _bucket_cnt;
 	}

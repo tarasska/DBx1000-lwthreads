@@ -41,8 +41,8 @@ private:
 	// each thread has several arenas for different block size
 	Arena ** _arenas;
 	int _bucket_cnt;
-    std::pair<pthread_t, int>* pid_arena;//                     max_arena_id;
-    pthread_mutex_t         map_lock; // only used for pid_to_arena update
+    std::pair<std::thread::id, int>* pid_arena; // max_arena_id;
+    std::mutex map_lock; // only used for pid_to_arena update
 };
 
 #endif

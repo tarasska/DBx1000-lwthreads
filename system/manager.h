@@ -2,6 +2,7 @@
 
 #include "helper.h"
 #include "global.h"
+#include "fiber_mutex.h"
 
 class row_t;
 class txn_man;
@@ -31,9 +32,9 @@ private:
 	volatile uint64_t * _epoch;		
 	ts_t * 			_last_epoch_update_time;
 
-	pthread_mutex_t ts_mutex;
+	FiberMutex      ts_mutex;
 	uint64_t *		timestamp;
-	pthread_mutex_t mutexes[BUCKET_CNT];
+	FiberMutex      mutexes[BUCKET_CNT];
 	uint64_t 		hash(row_t * row);
 	ts_t volatile * volatile * volatile all_ts;
 	txn_man ** 		_all_txns;

@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-Wall -g -std=c++0x
+CFLAGS=-Wall -g -std=c++17
 
 .SUFFIXES: .o .cpp .h
 
@@ -7,7 +7,7 @@ SRC_DIRS = ./ ./benchmarks/ ./concurrency_control/ ./storage/ ./system/
 INCLUDE = -I. -I./benchmarks -I./concurrency_control -I./storage -I./system
 
 CFLAGS += $(INCLUDE) -D NOGRAPHITE=1 -Werror -Wno-stringop-truncation -O3
-LDFLAGS = -Wall -L. -L./libs -no-pie -pthread -g -lrt -std=c++0x -O3 -ljemalloc
+LDFLAGS = -Wall -L. -L./libs -no-pie -pthread -g -lrt -std=c++17 -O3 -ljemalloc
 LDFLAGS += $(CFLAGS)
 
 # Boost fibers section start

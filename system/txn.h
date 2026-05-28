@@ -2,6 +2,7 @@
 
 #include "global.h"
 #include "helper.h"
+#include "fiber_mutex.h"
 
 class workload;
 class thread_t;
@@ -54,7 +55,7 @@ public:
 	void 			set_ts(ts_t timestamp);
 	ts_t 			get_ts();
 
-	pthread_mutex_t txn_lock;
+	FiberMutex      txn_lock;
 	row_t * volatile cur_row;
 #if CC_ALG == HEKATON
 	void * volatile history_entry;

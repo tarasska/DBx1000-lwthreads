@@ -21,8 +21,8 @@ void Manager::init() {
 		*all_ts[i] = UINT64_MAX;
 		_all_txns[i] = NULL;
 	}
-	for (UInt32 i = 0; i < BUCKET_CNT; i++)
-		pthread_mutex_init( &mutexes[i], NULL );
+	// for (UInt32 i = 0; i < BUCKET_CNT; i++)
+	// OLD	pthread_mutex_init( &mutexes[i], NULL );
 }
 
 uint64_t 
@@ -33,9 +33,9 @@ Manager::get_ts(uint64_t thread_id) {
 	uint64_t starttime = get_sys_clock();
 	switch(g_ts_alloc) {
 	case TS_MUTEX :
-		pthread_mutex_lock( &ts_mutex );
+		ts_mutex.lock();
 		time = ++(*timestamp);
-		pthread_mutex_unlock( &ts_mutex );
+		ts_mutex.unlock();
 		break;
 	case TS_CAS :
 		if (g_ts_batch_alloc)
@@ -94,12 +94,12 @@ uint64_t Manager::hash(row_t * row) {
  
 void Manager::lock_row(row_t * row) {
 	int bid = hash(row);
-	pthread_mutex_lock( &mutexes[bid] );	
+	mutexes[bid].lock();	
 }
 
 void Manager::release_row(row_t * row) {
 	int bid = hash(row);
-	pthread_mutex_unlock( &mutexes[bid] );
+	mutexes[bid].unlock();
 }
 	
 void

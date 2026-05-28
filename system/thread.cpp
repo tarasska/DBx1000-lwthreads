@@ -32,17 +32,18 @@ uint64_t thread_t::get_cur_cid() { return _cur_cid; }
 void thread_t::set_cur_cid(uint64_t cid) {_cur_cid = cid; }
 
 RC thread_t::run() {
-#if !NOGRAPHITE
-	_thd_id = CarbonGetTileId();
-#endif
+// #if !NOGRAPHITE
+// 	_thd_id = CarbonGetTileId();
+// #endif
 	if (warmup_finish) {
 		mem_allocator.register_thread(_thd_id);
 	}
-	pthread_barrier_wait( &warmup_bar );
+	warmup_bar->wait();
 	stats.init(get_thd_id());
-	pthread_barrier_wait( &warmup_bar );
+	warmup_bar->wait();
 
-	set_affinity(get_thd_id());
+	// TODO: fiber affinity
+	// set_affinity(get_thd_id());
 
 	myrand rdm;
 	rdm.init(get_thd_id());
@@ -197,6 +198,7 @@ RC thread_t::run() {
 	    if (_wl->sim_done) {
    		    return FINISH;
    		}
+		boost::this_fiber::yield();
 	}
 	assert(false);
 }

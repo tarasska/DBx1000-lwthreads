@@ -11,7 +11,7 @@
 #include "vll.h"
 #include "worker.h"
 
-void * f(void *);
+void f(uint64_t tid);
 
 thread_t ** m_thds;
 
@@ -49,7 +49,7 @@ int main(int argc, char* argv[])
 	printf("workload initialized!\n");
 	
 	uint64_t thd_cnt = g_thread_cnt;
-	pthread_t p_thds[thd_cnt - 1];
+	std::vector<boost::fibers::fiber> m_fibers;
 	m_thds = new thread_t * [thd_cnt];
 	for (uint32_t i = 0; i < thd_cnt; i++)
 		m_thds[i] = (thread_t *) _mm_malloc(sizeof(thread_t), 64);
@@ -58,7 +58,7 @@ int main(int argc, char* argv[])
 	query_queue = (Query_queue *) _mm_malloc(sizeof(Query_queue), 64);
 	if (WORKLOAD != TEST)
 		query_queue->init(m_wl);
-	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
+	warmup_bar.emplace(g_thread_cnt);
 	printf("query_queue initialized!\n");
 #if CC_ALG == HSTORE
 	part_lock_man.init();
@@ -72,32 +72,32 @@ int main(int argc, char* argv[])
 		m_thds[i]->init(i, m_wl);
 
 	if (WARMUP > 0){
-		printf("WARMUP start!\n");
-		for (uint32_t i = 0; i < thd_cnt - 1; i++) {
-			uint64_t vid = i;
-			pthread_create(&p_thds[i], NULL, f, (void *)vid);
-		}
-		f((void *)(thd_cnt - 1));
-		for (uint32_t i = 0; i < thd_cnt - 1; i++)
-			pthread_join(p_thds[i], NULL);
-		printf("WARMUP finished!\n");
+		// boost::fibers::fiber
+		// printf("WARMUP start!\n");
+		// for (uint32_t i = 0; i < thd_cnt - 1; i++) {
+		// 	uint64_t vid = i;
+		// 	pthread_create(&p_thds[i], NULL, f, (void *)vid);
+		// }
+		// f((void *)(thd_cnt - 1));
+		// for (uint32_t i = 0; i < thd_cnt - 1; i++)
+		// 	pthread_join(p_thds[i], NULL);
+		// printf("WARMUP finished!\n");
 	}
 	warmup_finish = true;
-	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
-#ifndef NOGRAPHITE
-	CarbonBarrierInit(&enable_barrier, g_thread_cnt);
-#endif
-	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
+// 	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
+// #ifndef NOGRAPHITE
+// 	CarbonBarrierInit(&enable_barrier, g_thread_cnt);
+// #endif
+// 	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
 
 	// spawn and run txns again.
 	int64_t starttime = get_server_clock();
 	for (uint32_t i = 0; i < thd_cnt - 1; i++) {
 		uint64_t vid = i;
-		pthread_create(&p_thds[i], NULL, f, (void *)vid);
+		m_fibers.emplace_back(f, vid);
 	}
-	f((void *)(thd_cnt - 1));
-	for (uint32_t i = 0; i < thd_cnt - 1; i++) 
-		pthread_join(p_thds[i], NULL);
+	f(thd_cnt - 1);
+	for (uint32_t i = 0; i < thd_cnt - 1; i++) 		m_fibers[i].join();
 	int64_t endtime = get_server_clock();
 	
 	if (WORKLOAD != TEST) {
@@ -112,8 +112,6 @@ int main(int argc, char* argv[])
 	return 0;
 }
 
-void * f(void * id) {
-	uint64_t tid = (uint64_t)id;
+void f(uint64_t tid) {
 	m_thds[tid]->run();
-	return NULL;
 }
