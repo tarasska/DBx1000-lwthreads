@@ -43,5 +43,5 @@ private:
 	uint64_t his_len;
 	uint64_t active_len;
 	volatile uint64_t tnc; // transaction number counter
-	pthread_mutex_t latch;
+	FiberMutex latch;
 };

@@ -100,7 +100,7 @@ RC OptCC::central_validate(txn_man * txn) {
 	set_ent * ent;
 	int n = 0;
 
-	pthread_mutex_lock( &latch );
+	latch.lock();
 	finish_tn = tnc;
 	ent = active;
 	f_active_len = active_len;
@@ -114,7 +114,7 @@ RC OptCC::central_validate(txn_man * txn) {
 		STACK_PUSH(active, wset);
 	}
 	his = history;
-	pthread_mutex_unlock( &latch );
+	latch.unlock();
 	if (finish_tn > start_tn) {
 		while (his && his->tn > finish_tn) 
 			his = his->next;
@@ -141,7 +141,7 @@ final:
 
 	if (!readonly) {
 		// only update active & tnc for non-readonly transactions
-		pthread_mutex_lock( &latch );
+		latch.lock();
 		set_ent * act = active;
 		set_ent * prev = NULL;
 		while (act->txn != txn) {
@@ -162,7 +162,7 @@ final:
 			STACK_PUSH(history, wset);
 			his_len ++;
 		}
-		pthread_mutex_unlock( &latch );
+		latch.unlock();
 	}
 	if (valid) {
 		rc = RCOK;
