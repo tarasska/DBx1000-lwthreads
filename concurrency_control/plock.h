@@ -13,7 +13,7 @@ public:
 	RC lock(txn_man * txn);
 	void unlock(txn_man * txn);
 private:
-	pthread_mutex_t latch;
+	FiberMutex latch;
 	txn_man * owner;
 	txn_man ** waiters;
 	UInt32 waiter_cnt;

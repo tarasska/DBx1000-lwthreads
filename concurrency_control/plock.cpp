@@ -13,13 +13,13 @@ void PartMan::init() {
 	owner = NULL;
 	waiters = (txn_man **)
 		mem_allocator.alloc(sizeof(txn_man *) * g_thread_cnt, part_id);
-	pthread_mutex_init( &latch, NULL );
+	// pthread_mutex_init( &latch, NULL );
 }
 
 RC PartMan::lock(txn_man * txn) {
 	RC rc;
 
-	pthread_mutex_lock( &latch );
+	latch.lock();
 	if (owner == NULL) {
 		owner = txn;
 		rc = RCOK;
@@ -40,12 +40,12 @@ RC PartMan::lock(txn_man * txn) {
 		rc = WAIT;
 	} else
 		rc = Abort;
-	pthread_mutex_unlock( &latch );
+	latch.unlock();
 	return rc;
 }
 
 void PartMan::unlock(txn_man * txn) {
-	pthread_mutex_lock( &latch );
+	latch.lock();
 	if (txn == owner) {		
 		if (waiter_cnt == 0) 
 			owner = NULL;
@@ -70,7 +70,7 @@ void PartMan::unlock(txn_man * txn) {
 		assert(find);
 		waiter_cnt --;
 	}
-	pthread_mutex_unlock( &latch );
+	latch.unlock();
 }
 
 /************************************************/
