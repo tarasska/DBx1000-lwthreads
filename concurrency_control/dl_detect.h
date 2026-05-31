@@ -4,15 +4,15 @@
 #include <limits.h>
 #include <list>
 #include <stdint.h>
-#include "pthread.h"
 #include "config.h"
+#include "fiber_mutex.h"
 //#include "global.h"
 //#include "helper.h"
 
 // The denpendency information per thread
 struct DepThd {
     std::list<uint64_t> adj;    // Pointer to an array containing adjacency lists
-	pthread_mutex_t lock; 
+	FiberMutex lock; 
 	volatile int64_t txnid; 				// -1 means invalid
 	int num_locks;				// the # of locks that txn is currently holding
 	char pad[2 * CL_SIZE - sizeof(int64_t) - sizeof(pthread_mutex_t) - sizeof(std::list<uint64_t>) - sizeof(int)];
@@ -52,7 +52,7 @@ private:
 	// For deadlock detection
 	///////////////////////////////////////////
 	// dl_lock is the global lock. Only used when deadlock detection happens
-	pthread_mutex_t _lock;
+	FiberMutex _lock;
 	// return value: whether a loop is detected.
 	bool nextNode(uint64_t txnid, DetectData * detect_data);
 	bool isCyclic(uint64_t txnid, DetectData * detect_data); // return if "thd" is causing a cycle

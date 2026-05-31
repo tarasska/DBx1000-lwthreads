@@ -22,14 +22,14 @@ DL_detect::add_dep(uint64_t txnid1, uint64_t * txnids, int cnt, int num_locks) {
 	if (g_no_dl)
 		return 0;
 	int thd1 = get_thdid_from_txnid(txnid1);
-	pthread_mutex_lock( &dependency[thd1].lock );
+	dependency[thd1].lock.lock();
 	dependency[thd1].txnid = txnid1;
 	dependency[thd1].num_locks = num_locks;
 	
 	for (int i = 0; i < cnt; i++) 
 		dependency[thd1].adj.push_back(txnids[i]);
 	
-	pthread_mutex_unlock( &dependency[thd1].lock );
+	dependency[thd1].lock.unlock();
 	return 0;
 }
 
@@ -40,7 +40,7 @@ DL_detect::nextNode(uint64_t txnid, DetectData * detect_data) {
 	detect_data->visited[thd] = true;
 	detect_data->recStack[thd] = true;
 	
-	pthread_mutex_lock( &dependency[thd].lock );
+	dependency[thd].lock.lock();
 	
 	int lock_num = dependency[thd].num_locks;
 	int txnid_num = dependency[thd].adj.size();
@@ -49,7 +49,7 @@ DL_detect::nextNode(uint64_t txnid, DetectData * detect_data) {
 	
 	if (dependency[thd].txnid != (SInt64)txnid) {
 		detect_data->recStack[thd] = false;
-		pthread_mutex_unlock( &dependency[thd].lock );
+		dependency[thd].lock.unlock();
 		return false;
 	}
 	
@@ -57,7 +57,7 @@ DL_detect::nextNode(uint64_t txnid, DetectData * detect_data) {
 		txnids[n++] = *i;
 	}
 	
-	pthread_mutex_unlock( &dependency[thd].lock );
+	dependency[thd].lock.unlock();
 
 	for (n = 0; n < txnid_num; n++) {
 		int nextthd = get_thdid_from_txnid( txnids[n] );
@@ -144,12 +144,12 @@ void DL_detect::clear_dep(uint64_t txnid) {
 	if (g_no_dl)
 		return;
 	int thd = get_thdid_from_txnid(txnid);
-	pthread_mutex_lock( &dependency[thd].lock );
+	dependency[thd].lock.lock();
 	
 	dependency[thd].adj.clear();
 	dependency[thd].txnid = -1;
 	dependency[thd].num_locks = 0;
 	
-	pthread_mutex_unlock( &dependency[thd].lock );
+	dependency[thd].lock.unlock();
 }
 

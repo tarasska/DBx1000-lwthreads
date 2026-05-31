@@ -1,16 +1,12 @@
 #pragma once
 
-#include "global.h"
+#include <boost/fiber/all.hpp>
 
 class FiberMutex {
 public:
-    void lock() {
-        mutex_.lock();
-    }
+    void lock();
     
-    void unlock() {
-        mutex_.unlock();
-    }
+    void unlock();
 private:
     boost::fibers::mutex mutex_;    
 };
