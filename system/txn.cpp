@@ -13,7 +13,6 @@
 void txn_man::init(thread_t * h_thd, workload * h_wl, uint64_t thd_id) {
 	this->h_thd = h_thd;
 	this->h_wl = h_wl;
-	// OLD pthread_mutex_init(&txn_lock, NULL);
 	lock_ready = false;
 	ready_part = 0;
 	row_cnt = 0;

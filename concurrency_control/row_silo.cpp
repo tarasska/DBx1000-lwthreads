@@ -12,9 +12,6 @@ Row_silo::init(row_t * row)
 #if ATOMIC_WORD
 	_tid_word = 0;
 #else 
-	// OLD:
-	// _latch = (pthread_mutex_t *) _mm_malloc(sizeof(pthread_mutex_t), 64);
-	// pthread_mutex_init( _latch, NULL );
 	_latch = new FiberMutex();
 	_tid = 0;
 #endif

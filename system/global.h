@@ -21,7 +21,6 @@
 #include <sys/time.h>
 #include <math.h>
 
-#include "pthread.h"
 #include "config.h"
 #include "stats.h"
 #include "dl_detect.h"

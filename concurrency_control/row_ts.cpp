@@ -17,10 +17,6 @@ void Row_ts::init(row_t * row) {
     writereq = NULL;
     prereq = NULL;
 	preq_len = 0;
-	// OLD:
-	// latch = (pthread_mutex_t *) 
-	// 	mem_allocator.alloc(sizeof(pthread_mutex_t), part_id);
-	// pthread_mutex_init( latch, NULL );
 	latch = new FiberMutex();
 	blatch = false;
 }

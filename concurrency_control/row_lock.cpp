@@ -12,9 +12,6 @@ void Row_lock::init(row_t * row) {
 	owner_cnt = 0;
 	waiter_cnt = 0;
 
-	// OLD
-	// latch = new pthread_mutex_t;
-	// pthread_mutex_init(latch, NULL);
 	latch = new FiberMutex();
 	
 	lock_type = LOCK_NONE;

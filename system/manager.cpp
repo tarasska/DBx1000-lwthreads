@@ -20,8 +20,6 @@ void Manager::init() {
 		*all_ts[i] = UINT64_MAX;
 		_all_txns[i] = NULL;
 	}
-	// for (UInt32 i = 0; i < BUCKET_CNT; i++)
-	// OLD	pthread_mutex_init( &mutexes[i], NULL );
 }
 
 uint64_t 

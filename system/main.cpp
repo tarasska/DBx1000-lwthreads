@@ -51,8 +51,9 @@ int main(int argc, char* argv[])
 	uint64_t thd_cnt = g_thread_cnt;
 	std::vector<boost::fibers::fiber> m_fibers;
 	m_thds = new thread_t * [thd_cnt];
-	for (uint32_t i = 0; i < thd_cnt; i++)
+	for (uint32_t i = 0; i < thd_cnt; i++) {
 		m_thds[i] = (thread_t *) _mm_malloc(sizeof(thread_t), 64);
+	}
 	// query_queue should be the last one to be initialized!!!
 	// because it collects txn latency
 	query_queue = (Query_queue *) _mm_malloc(sizeof(Query_queue), 64);
@@ -68,27 +69,23 @@ int main(int argc, char* argv[])
 	vll_man.init();
 #endif
 
-	for (uint32_t i = 0; i < thd_cnt; i++) 
+	for (uint32_t i = 0; i < thd_cnt; i++) {
 		m_thds[i]->init(i, m_wl);
+	}
 
 	if (WARMUP > 0){
-		// boost::fibers::fiber
-		// printf("WARMUP start!\n");
-		// for (uint32_t i = 0; i < thd_cnt - 1; i++) {
-		// 	uint64_t vid = i;
-		// 	pthread_create(&p_thds[i], NULL, f, (void *)vid);
-		// }
-		// f((void *)(thd_cnt - 1));
-		// for (uint32_t i = 0; i < thd_cnt - 1; i++)
-		// 	pthread_join(p_thds[i], NULL);
-		// printf("WARMUP finished!\n");
+		std::vector<boost::fibers::fiber> warmup_fibers;
+		printf("WARMUP start!\n");
+		for (uint32_t i = 0; i < thd_cnt - 1; i++) {
+			uint64_t vid = i;
+			warmup_fibers.emplace_back(f, vid);
+		}
+		f(thd_cnt - 1);
+		for (uint32_t i = 0; i < thd_cnt - 1; i++) {
+			warmup_fibers[i].join();
+		}
 	}
 	warmup_finish = true;
-// 	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
-// #ifndef NOGRAPHITE
-// 	CarbonBarrierInit(&enable_barrier, g_thread_cnt);
-// #endif
-// 	pthread_barrier_init( &warmup_bar, NULL, g_thread_cnt );
 
 	// spawn and run txns again.
 	int64_t starttime = get_server_clock();
@@ -97,7 +94,9 @@ int main(int argc, char* argv[])
 		m_fibers.emplace_back(std::allocator_arg, boost::context::protected_fixedsize_stack(8 * 1024 * 1024), f, vid);
 	}
 	f(thd_cnt - 1);
-	for (uint32_t i = 0; i < thd_cnt - 1; i++) 		m_fibers[i].join();
+	for (uint32_t i = 0; i < thd_cnt - 1; i++) {
+		m_fibers[i].join();
+	}
 	int64_t endtime = get_server_clock();
 	
 	if (WORKLOAD != TEST) {

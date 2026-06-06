@@ -30,9 +30,6 @@ void Row_mvcc::init(row_t * row) {
 	_max_served_rts = 0;
 	
 	blatch = false;
-	//OLD:
-	//latch = (pthread_mutex_t *) _mm_malloc(sizeof(pthread_mutex_t), 64);
-	//pthread_mutex_init(latch, NULL);
 }
 
 void Row_mvcc::buffer_req(TsType type, txn_man * txn, bool served)

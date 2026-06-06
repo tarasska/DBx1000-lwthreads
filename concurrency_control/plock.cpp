@@ -13,7 +13,6 @@ void PartMan::init() {
 	owner = NULL;
 	waiters = (txn_man **)
 		mem_allocator.alloc(sizeof(txn_man *) * g_thread_cnt, part_id);
-	// pthread_mutex_init( &latch, NULL );
 }
 
 RC PartMan::lock(txn_man * txn) {
