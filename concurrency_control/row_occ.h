@@ -1,6 +1,8 @@
 #ifndef ROW_OCC_H
 #define ROW_OCC_H
 
+#include "fiber_mutex.h"
+
 class table_t;
 class Catalog;
 class txn_man;
@@ -16,7 +18,7 @@ public:
 	void				write(row_t * data, uint64_t ts);
 	void 				release();
 private:
- 	pthread_mutex_t * 	_latch;
+ 	FiberMutex * 	    _latch;
 	bool 				blatch;
 
 	row_t * 			_row;
