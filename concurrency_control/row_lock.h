@@ -1,6 +1,8 @@
 #ifndef ROW_LOCK_H
 #define ROW_LOCK_H
 
+#include "fiber_mutex.h"
+
 struct LockEntry {
     lock_t type;
     txn_man * txn;
@@ -17,7 +19,7 @@ public:
     RC lock_release(txn_man * txn);
 	
 private:
-    pthread_mutex_t * latch;
+    FiberMutex * latch;
 	bool blatch;
 	
 	bool 		conflict_lock(lock_t l1, lock_t l2);
