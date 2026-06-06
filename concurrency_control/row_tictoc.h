@@ -53,7 +53,7 @@ private:
 #else
 	ts_t 				_wts; // last write timestamp
 	ts_t 				_rts; // end lease timestamp
-	pthread_mutex_t * 	_latch;
+	FiberMutex * 	    _latch;
 #endif
 #if TICTOC_MV
 	volatile ts_t 		_hist_wts;
