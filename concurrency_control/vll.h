@@ -28,7 +28,7 @@ private:
     TxnQEntry * 			_txn_queue;
     TxnQEntry * 			_txn_queue_tail;
 	int 					_txn_queue_size;
-	pthread_mutex_t 		_mutex;
+	FiberMutex              _mutex;
 
 	TxnQEntry * getQEntry();
 	void returnQEntry(TxnQEntry * entry);

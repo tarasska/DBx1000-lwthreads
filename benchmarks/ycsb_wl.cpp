@@ -87,17 +87,19 @@ ins_done:
 // init table in parallel
 void ycsb_wl::init_table_parallel() {
 	enable_thread_mem_pool = true;
-	pthread_t p_thds[g_init_parallelism - 1];
-	for (UInt32 i = 0; i < g_init_parallelism - 1; i++) 
-		pthread_create(&p_thds[i], NULL, threadInitTable, this);
+	std::vector<boost::fibers::fiber> fibers;
+	for (UInt32 i = 0; i < g_init_parallelism - 1; i++) {
+		fibers.emplace_back(threadInitTable, this);	
+	}
 	threadInitTable(this);
-
 	for (uint32_t i = 0; i < g_init_parallelism - 1; i++) {
-		int rc = pthread_join(p_thds[i], NULL);
-		if (rc) {
-			printf("ERROR; return code from pthread_join() is %d\n", rc);
-			exit(-1);
-		}
+		fibers[i].join();
+		// TODO: pthred - fiber => silent error
+ 		// int rc = pthread_join(p_thds[i], NULL);
+		// if (rc) {
+		// 	printf("ERROR; return code from pthread_join() is %d\n", rc);
+		// 	exit(-1);
+		// }
 	}
 	enable_thread_mem_pool = false;
 	mem_allocator.unregister();
@@ -112,8 +114,11 @@ void * ycsb_wl::init_table_slice() {
 	RC rc;
 	assert(g_synth_table_size % g_init_parallelism == 0);
 	assert(tid < g_init_parallelism);
-	while ((UInt32)ATOM_FETCH_ADD(next_tid, 0) < g_init_parallelism) {}
+	while ((UInt32)ATOM_FETCH_ADD(next_tid, 0) < g_init_parallelism) {
+		boost::this_fiber::yield();
+	}
 	assert((UInt32)ATOM_FETCH_ADD(next_tid, 0) == g_init_parallelism);
+
 	uint64_t slice_size = g_synth_table_size / g_init_parallelism;
 	for (uint64_t key = slice_size * tid; 
 			key < slice_size * (tid + 1); 
@@ -122,15 +127,21 @@ void * ycsb_wl::init_table_slice() {
 		row_t * new_row = NULL;
 		uint64_t row_id;
 		int part_id = key_to_part(key);
-		rc = the_table->get_new_row(new_row, part_id, row_id); 
+		rc = the_table->get_new_row(new_row, part_id, row_id);
 		assert(rc == RCOK);
+
 		uint64_t primary_key = key;
+		// FIX: PK must be a pointer for method set_value (10 bytes for YCSB table)
+		char primary_key_buffer[11] = {0};
+		memcpy(primary_key_buffer, &primary_key, sizeof(primary_key));
 		new_row->set_primary_key(primary_key);
-		new_row->set_value(0, &primary_key);
+		new_row->set_value(0, primary_key_buffer);
+
 		Catalog * schema = the_table->get_schema();
 		
-		for (UInt32 fid = 0; fid < schema->get_field_cnt(); fid ++) {
-			char value[6] = "hello";
+		for (UInt32 fid = 1; fid < schema->get_field_cnt(); fid ++) {
+			// FIX: Value must be 10 bytes for YCSB table
+			char value[11] = "hello";
 			new_row->set_value(fid, value);
 		}
 

@@ -15,7 +15,7 @@ typedef struct bt_node {
 	UInt32 num_keys;
 	bt_node * next;
 	bool latch;
-	pthread_mutex_t locked;
+	FiberMutex locked; // disabled
 	latch_t latch_type;
 	UInt32 share_cnt;
 } bt_node;

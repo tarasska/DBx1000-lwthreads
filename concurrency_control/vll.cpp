@@ -19,10 +19,9 @@ VLLMan::init() {
 
 void
 VLLMan::vllMainLoop(txn_man * txn, base_query * query) {
-	
 	ycsb_query * m_query = (ycsb_query *) query;
 	// access the indexes. This is not in the critical section
-	for (int rid = 0; rid < m_query->request_cnt; rid ++) {
+	for (uint64_t rid = 0; rid < m_query->request_cnt; rid ++) {
 		ycsb_request * req = &m_query->requests[rid];
 		ycsb_wl * wl = (ycsb_wl *) txn->get_wl();
 		int part_id = wl->key_to_part( req->key );
@@ -39,7 +38,7 @@ VLLMan::vllMainLoop(txn_man * txn, base_query * query) {
 	while (!done) {
 		txn_man * front_txn = NULL;
 uint64_t t5 = get_sys_clock();
-		pthread_mutex_lock(&_mutex);
+		_mutex.lock();
 uint64_t tt5 = get_sys_clock() - t5;
 INC_STATS(txn->get_thd_id(), debug5, tt5);
 
@@ -50,7 +49,7 @@ INC_STATS(txn->get_thd_id(), debug5, tt5);
 		// only one worker thread can execute the txn.
 		if (front_txn && front_txn->vll_txn_type == VLL_Blocked) {
 			front_txn->vll_txn_type = VLL_Free;
-			pthread_mutex_unlock(&_mutex);
+			_mutex.unlock();
 			execute(front_txn, query);
 			finishTxn( front_txn, front);
 		} else {
@@ -90,7 +89,7 @@ VLLMan::beginTxn(txn_man * txn, base_query * query, TxnQEntry *& entry) {
 		ret = 1;
 	else 
 		ret = 2;
-	pthread_mutex_unlock(&_mutex);
+	_mutex.unlock();
 	return ret;
 }
 
@@ -106,15 +105,14 @@ uint64_t t3 = get_sys_clock();
 		row_t * row = txn->accesses[rid]->orig_row;
 		access_t type = txn->accesses[rid]->type;
 		if (type == RD) {
-			for (int fid = 0; fid < schema->get_field_cnt(); fid++) {
-				char * data = row->get_data();
-				uint64_t fval = *(uint64_t *)(&data[fid * 100]);
+			for (uint64_t fid = 0; fid < schema->get_field_cnt(); fid++) {
+				char * data = row->get_value((int)fid);
            	}
 		} else {
 			assert(type == WR);
-			for (int fid = 0; fid < schema->get_field_cnt(); fid++) {
-				char * data = row->get_data();
-				*(uint64_t *)(&data[fid * 100]) = 0;
+			for (uint64_t fid = 0; fid < schema->get_field_cnt(); fid++) {
+				char * data = row->get_value((int)fid);
+				*((uint64_t *) data) = 0;
 			}
 		} 
 	}
@@ -124,14 +122,14 @@ INC_STATS(txn->get_thd_id(), debug3, tt3);
 
 void 
 VLLMan::finishTxn(txn_man * txn, TxnQEntry * entry) {
-	pthread_mutex_lock(&_mutex);
+	_mutex.lock();
 	
 	for (int rid = 0; rid < txn->row_cnt; rid ++ ) {
 		access_t type = txn->accesses[rid]->type;
 		txn->accesses[rid]->orig_row->manager->remove_access(type);
 	}
 	LIST_REMOVE_HT(entry, _txn_queue, _txn_queue_tail);
-	pthread_mutex_unlock(&_mutex);
+	_mutex.unlock();
 	txn->release();
 	mem_allocator.free(txn, 0);
 }

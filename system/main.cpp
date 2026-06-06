@@ -94,7 +94,7 @@ int main(int argc, char* argv[])
 	int64_t starttime = get_server_clock();
 	for (uint32_t i = 0; i < thd_cnt - 1; i++) {
 		uint64_t vid = i;
-		m_fibers.emplace_back(f, vid);
+		m_fibers.emplace_back(std::allocator_arg, boost::context::protected_fixedsize_stack(8 * 1024 * 1024), f, vid);
 	}
 	f(thd_cnt - 1);
 	for (uint32_t i = 0; i < thd_cnt - 1; i++) 		m_fibers[i].join();

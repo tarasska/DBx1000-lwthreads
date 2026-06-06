@@ -199,6 +199,10 @@ RC thread_t::run() {
    		    return FINISH;
    		}
 		boost::this_fiber::yield();
+#if CC_ALG == VLL
+        // FIX: for VLL we have to reinit txn_man (because vllMainLoop releases the previous value)
+		_wl->get_txn_man(m_txn, this);
+#endif
 	}
 	assert(false);
 }
