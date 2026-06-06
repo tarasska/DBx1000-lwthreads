@@ -1,6 +1,8 @@
 #ifndef ROW_TS_H
 #define ROW_TS_H
 
+#include "fiber_mutex.h"
+
 class table_t;
 class Catalog;
 class txn_man;
@@ -19,7 +21,7 @@ public:
 	RC access(txn_man * txn, TsType type, row_t * row);
 
 private:
- 	pthread_mutex_t * latch;
+ 	FiberMutex * latch;
 	bool blatch;
 
 	void buffer_req(TsType type, txn_man * txn, row_t * row);
