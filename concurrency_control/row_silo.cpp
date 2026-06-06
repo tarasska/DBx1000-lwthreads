@@ -12,8 +12,10 @@ Row_silo::init(row_t * row)
 #if ATOMIC_WORD
 	_tid_word = 0;
 #else 
-	_latch = (pthread_mutex_t *) _mm_malloc(sizeof(pthread_mutex_t), 64);
-	pthread_mutex_init( _latch, NULL );
+	// OLD:
+	// _latch = (pthread_mutex_t *) _mm_malloc(sizeof(pthread_mutex_t), 64);
+	// pthread_mutex_init( _latch, NULL );
+	_latch = new FiberMutex();
 	_tid = 0;
 #endif
 }
@@ -88,7 +90,7 @@ Row_silo::lock() {
 		v = _tid_word;
 	}
 #else
-	pthread_mutex_lock( _latch );
+	_latch->lock();
 #endif
 }
 
@@ -98,7 +100,7 @@ Row_silo::release() {
 	assert(_tid_word & LOCK_BIT);
 	_tid_word = _tid_word & (~LOCK_BIT);
 #else 
-	pthread_mutex_unlock( _latch );
+	_latch->unlock();
 #endif
 }
 
@@ -111,15 +113,31 @@ Row_silo::try_lock()
 		return false;
 	return __sync_bool_compare_and_swap(&_tid_word, v, (v | LOCK_BIT));
 #else
-	return pthread_mutex_trylock( _latch ) != EBUSY;
+	return _latch->try_lock();
 #endif
 }
 
+// uint64_t 
+// Row_silo::get_tid()
+// {
+// 	assert(ATOMIC_WORD);
+// 	return _tid_word & (~LOCK_BIT);
+// }
 uint64_t 
 Row_silo::get_tid()
 {
-	assert(ATOMIC_WORD);
+#if ATOMIC_WORD	
 	return _tid_word & (~LOCK_BIT);
+#else
+	return _tid;	
+#endif
+}
+
+void
+Row_silo::assert_lock() {
+#if ATOMIC_WORD	
+	assert(_tid_word & LOCK_BIT); 
+#endif
 }
 
 #endif

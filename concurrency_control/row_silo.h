@@ -1,5 +1,7 @@
 #pragma once 
 
+#include "fiber_mutex.h"
+
 class table_t;
 class Catalog;
 class txn_man;
@@ -21,12 +23,12 @@ public:
 	bool				try_lock();
 	uint64_t 			get_tid();
 
-	void 				assert_lock() {assert(_tid_word & LOCK_BIT); }
+	void 				assert_lock();
 private:
 #if ATOMIC_WORD
 	volatile uint64_t	_tid_word;
 #else
- 	pthread_mutex_t * 	_latch;
+ 	FiberMutex * 	    _latch;
 	ts_t 				_tid;
 #endif
 	row_t * 			_row;
