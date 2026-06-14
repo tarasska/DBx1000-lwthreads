@@ -147,33 +147,37 @@ void Stats::print() {
 	}
 	FILE * outf;
 	if (output_file != NULL) {
-		outf = fopen(output_file, "w");
-		fprintf(outf, "[summary] txn_cnt=%ld, abort_cnt=%ld"
-			", run_time=%f, time_wait=%f, time_ts_alloc=%f"
-			", time_man=%f, time_index=%f, time_abort=%f, time_cleanup=%f, latency=%f"
-			", deadlock_cnt=%ld, cycle_detect=%ld, dl_detect_time=%f, dl_wait_time=%f"
-			", time_query=%f, debug1=%f, debug2=%f, debug3=%f, debug4=%f, debug5=%f\n",
-			total_txn_cnt, 
-			total_abort_cnt,
-			total_run_time / BILLION,
-			total_time_wait / BILLION,
-			total_time_ts_alloc / BILLION,
-			(total_time_man - total_time_wait) / BILLION,
-			total_time_index / BILLION,
-			total_time_abort / BILLION,
-			total_time_cleanup / BILLION,
-			total_latency / BILLION / total_txn_cnt,
-			deadlock,
-			cycle_detect,
-			dl_detect_time / BILLION,
-			dl_wait_time / BILLION,
-			total_time_query / BILLION,
-			total_debug1, // / BILLION,
-			total_debug2, // / BILLION,
-			total_debug3, // / BILLION,
-			total_debug4, // / BILLION,
-			total_debug5 / BILLION
-		);
+		outf = fopen(output_file, "a");
+		// fprintf(outf, "[summary] txn_cnt=%ld, abort_cnt=%ld"
+		// 	", run_time=%f, time_wait=%f, time_ts_alloc=%f"
+		// 	", time_man=%f, time_index=%f, time_abort=%f, time_cleanup=%f, latency=%f"
+		// 	", deadlock_cnt=%ld, cycle_detect=%ld, dl_detect_time=%f, dl_wait_time=%f"
+		// 	", time_query=%f, debug1=%f, debug2=%f, debug3=%f, debug4=%f, debug5=%f\n",
+		// 	total_txn_cnt, 
+		// 	total_abort_cnt,
+		// 	total_run_time / BILLION,
+		// 	total_time_wait / BILLION,
+		// 	total_time_ts_alloc / BILLION,
+		// 	(total_time_man - total_time_wait) / BILLION,
+		// 	total_time_index / BILLION,
+		// 	total_time_abort / BILLION,
+		// 	total_time_cleanup / BILLION,
+		// 	total_latency / BILLION / total_txn_cnt,
+		// 	deadlock,
+		// 	cycle_detect,
+		// 	dl_detect_time / BILLION,
+		// 	dl_wait_time / BILLION,
+		// 	total_time_query / BILLION,
+		// 	total_debug1, // / BILLION,
+		// 	total_debug2, // / BILLION,
+		// 	total_debug3, // / BILLION,
+		// 	total_debug4, // / BILLION,
+		// 	total_debug5 / BILLION
+		// );
+		// workers, threads, txn_cnt, run_time, total_thr
+		double run_time = total_run_time / BILLION;
+		double thr = total_txn_cnt / run_time;
+		fprintf(outf, "%d, %d, %ld, %f, %f\n", g_worker_cnt, g_thread_cnt, total_txn_cnt, run_time, thr);
 		fclose(outf);
 	}
 	printf("[summary] txn_cnt=%ld, abort_cnt=%ld"
@@ -207,18 +211,18 @@ void Stats::print() {
 }
 
 void Stats::print_lat_distr() {
-	FILE * outf;
-	if (output_file != NULL) {
-		outf = fopen(output_file, "a");
-		for (UInt32 tid = 0; tid < g_thread_cnt; tid ++) {
-			fprintf(outf, "[all_debug1 thd=%d] ", tid);
-			for (uint32_t tnum = 0; tnum < _stats[tid]->txn_cnt; tnum ++) 
-				fprintf(outf, "%ld,", _stats[tid]->all_debug1[tnum]);
-			fprintf(outf, "\n[all_debug2 thd=%d] ", tid);
-			for (uint32_t tnum = 0; tnum < _stats[tid]->txn_cnt; tnum ++) 
-				fprintf(outf, "%ld,", _stats[tid]->all_debug2[tnum]);
-			fprintf(outf, "\n");
-		}
-		fclose(outf);
-	} 
+	// FILE * outf;
+	// if (output_file != NULL) {
+	// 	outf = fopen(output_file, "a");
+	// 	for (UInt32 tid = 0; tid < g_thread_cnt; tid ++) {
+	// 		fprintf(outf, "[all_debug1 thd=%d] ", tid);
+	// 		for (uint32_t tnum = 0; tnum < _stats[tid]->txn_cnt; tnum ++) 
+	// 			fprintf(outf, "%ld,", _stats[tid]->all_debug1[tnum]);
+	// 		fprintf(outf, "\n[all_debug2 thd=%d] ", tid);
+	// 		for (uint32_t tnum = 0; tnum < _stats[tid]->txn_cnt; tnum ++) 
+	// 			fprintf(outf, "%ld,", _stats[tid]->all_debug2[tnum]);
+	// 		fprintf(outf, "\n");
+	// 	}
+	// 	fclose(outf);
+	// } 
 }

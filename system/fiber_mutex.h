@@ -10,5 +10,6 @@ public:
     
     void unlock();
 private:
-    boost::fibers::mutex mutex_;    
+    boost::fibers::mutex mutex_;
+    std::atomic_bool locked_;   
 };

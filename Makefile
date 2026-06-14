@@ -6,8 +6,8 @@ CFLAGS=-Wall -g -std=c++17
 SRC_DIRS = ./ ./benchmarks/ ./concurrency_control/ ./storage/ ./system/
 INCLUDE = -I. -I./benchmarks -I./concurrency_control -I./storage -I./system
 
-CFLAGS += $(INCLUDE) -D NOGRAPHITE=1 -Werror -Wno-stringop-truncation -O3
-LDFLAGS = -Wall -L. -L./libs -no-pie -pthread -g -lrt -std=c++17 -O3 -ljemalloc
+CFLAGS += $(INCLUDE) -D NOGRAPHITE=1 -Werror -Wno-stringop-truncation -Wno-error=unused-variable -O3
+LDFLAGS = -Wall -L. -L./libs -no-pie -pthread -lrt -std=c++17 -ljemalloc
 LDFLAGS += $(CFLAGS)
 
 # Boost fibers section start
